@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>uday's AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --bg-color: #f4f7f9;
+            --ai-bubble: #ffffff;
+            --user-bubble: #007bff;
+            --text-main: #2d3436;
+            --header-bg: #ffffff;
+            --border-color: #edf2f7;
+            --input-bg: #f8fafc;
+        }
+
+        body.dark-theme {
+            --bg-color: #1a202c;
+            --ai-bubble: #2d3748;
+            --user-bubble: #3182ce;
+            --text-main: #f7fafc;
+            --header-bg: #2d3748;
+            --border-color: #4a5568;
+            --input-bg: #1a202c;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .chat-wrapper {
+            width: 100%;
+            max-width: 800px;
+            background: var(--header-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            padding: 16px 20px;
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #newChatBtn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        #newChatBtn:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        #themeToggle {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            background: rgba(0, 123, 255, 0.1);
+            color: var(--primary-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: var(--bg-color);
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 18px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            font-weight: 600;
+            word-wrap: break-word;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user {
+            align-self: flex-end;
+            background: var(--user-bubble);
+            color: white;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+        }
+
+        .ai {
+            align-self: flex-start;
+            background: var(--ai-bubble);
+            color: var(--text-main);
+            border-radius: 20px 20px 20px 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 4px;
+            padding: 4px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            color: var(--text-main);
+        }
+
+        .ai:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-theme .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .message p {
+            margin: 0 0 10px 0;
+        }
+
+        .message p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message code {
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        body.dark-theme .message code {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .message pre {
+            background: #1e1e1e;
+            color: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 12px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Thinking Animation */
+        .typing {
+            display: flex;
+            gap: 4px;
+            padding: 8px 0;
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--text-main);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: blink 1.4s infinite both;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .input-area {
+            background: var(--header-bg);
+            padding: 16px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            background: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        .input-area input:focus {
+            border-color: var(--primary-color);
+            background: var(--input-bg);
+        }
+
+        .input-area button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            height: 44px;
+            border-radius: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, opacity 0.2s;
+            flex-shrink: 0;
+        }
+
+        .input-area button:hover {
+            transform: scale(1.05);
+        }
+
+        .input-area button.stop-btn {
+            background: #ff4757;
+        }
+
+        .input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat-wrapper">
+        <div class="header">
+            <h1>uday's AI</h1>
+            <div class="header-actions">
+                <button id="newChatBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    New Chat
+                </button>
+                <button id="themeToggle" title="Toggle Theme">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <div class="status-badge">Vo1</div>
+            </div>
+        </div>
+
+        <div id="chat-container">
+            <div class="message ai">Hello! I'm uday's AI assistant. How can I help you today?</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Type a message..." autocomplete="off">
+            <button id="sendBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const OPENROUTER_API_KEY = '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';
+
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const newChatBtn = document.getElementById('newChatBtn');
+
+        let messages = [];
+        let abortController = null;
+
+        function appendMessage(role, text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${role}`;
+
+            if (role === 'ai') {
+                msgDiv.innerHTML = marked.parse(text);
+                msgDiv.querySelectorAll('pre code').forEach((block) => {
+                    hljs.highlightElement(block);
+                });
+
+                // Add Copy Button
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+                copyBtn.onclick = () => {
+                    navigator.clipboard.writeText(text);
+                    copyBtn.innerHTML = '✓';
+                    setTimeout(() => copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>', 2000);
+                };
+                msgDiv.appendChild(copyBtn);
+            } else {
+                msgDiv.textContent = text;
+            }
+
+            chatContainer.appendChild(msgDiv);
+            chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+        }
+
+        function saveHistory() {
+            localStorage.setItem('chat_history', JSON.stringify(messages));
+        }
+
+        function loadHistory() {
+            const saved = localStorage.getItem('chat_history');
+            if (saved) {
+                messages = JSON.parse(saved);
+                chatContainer.innerHTML = '';
+                messages.forEach(m => appendMessage(m.role, m.content));
+            } else {
+                appendMessage('ai', "Hello! I'm uday's AI assistant. How can I help you today?");
+            }
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.id = 'typing-indicator';
+            indicator.className = 'message ai';
+            indicator.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+            chatContainer.appendChild(indicator);
+            chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        function setInputState(isThinking) {
+            if (isThinking) {
+                sendBtn.classList.add('stop-btn');
+                sendBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>';
+            } else {
+                sendBtn.classList.remove('stop-btn');
+                sendBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+            }
+        }
+
+        async function sendMessage() {
+            if (abortController) {
+                abortController.abort();
+                return;
+            }
+
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            messages.push({ role: 'user', content: text });
+            saveHistory();
+
+            userInput.value = '';
+            userInput.focus();
+            setInputState(true);
+            showTypingIndicator();
+
+            abortController = new AbortController();
+            const timeoutId = setTimeout(() => abortController.abort(), 90000);
+
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': window.location.origin,
+                        'X-OpenRouter-Title': "uday's AI"
+                    },
+                    signal: abortController.signal,
+                    body: JSON.stringify({
+                        model: 'google/gemini-2.0-flash-001',
+                        messages: messages
+                    })
+                });
+                if (response.ok) {
+                    hideTypingIndicator();
+                    const data = await response.json();
+                    const aiMessage = data.choices[0].message;
+                    appendMessage('ai', aiMessage.content);
+                    messages.push(aiMessage);
+                    saveHistory();
+                } else {
+                    const err = await response.json().catch(() => ({}));
+                    appendMessage('ai', `❌ Error: ${err.error?.message || 'Failed to get response'}`);
+                }
+            } catch (err) {
+                hideTypingIndicator();
+                if (err.name === 'AbortError') {
+                    appendMessage('ai', `❌ Error: The request timed out. Please check your connection and try again.`);
+                } else {
+                    appendMessage('ai', `❌ Connection Error: ${err.message}`);
+                }
+            } finally {
+                hideTypingIndicator();
+                clearTimeout(timeoutId);
+                sendBtn.disabled = false;
+            }
+        }
+
+        // Theme Management (Light, Dark)
+        const themes = ['light', 'dark'];
+        let currentTheme = localStorage.getItem('theme') || 'light';
+
+        function applyTheme(theme) {
+            themes.forEach(t => document.body.classList.remove(`${t}-theme`));
+
+            // Ensure currentTheme is valid, default to 'light' if 'holi' was stored
+            if (!themes.includes(theme)) {
+                theme = 'light';
+                localStorage.setItem('theme', theme);
+            }
+
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+            }
+        }
+
+        applyTheme(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentIndex = themes.indexOf(currentTheme);
+            currentTheme = themes[(currentIndex + 1) % themes.length];
+            applyTheme(currentTheme);
+            localStorage.setItem('theme', currentTheme);
+        });
+
+        // New Chat Logic
+        newChatBtn.addEventListener('click', () => {
+            messages = [];
+            chatContainer.innerHTML = '<div class="message ai">Hello! I\'m uday\'s AI assistant. Conversation reset. How can I help you today?</div>';
+            userInput.focus();
+        });
+
+        // Event Listeners
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>
